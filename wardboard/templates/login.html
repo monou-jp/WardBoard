@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}ログイン - {% endblock %}
+{% block content %}
+<div class="wb-auth">
+  <div class="wb-auth-card">
+    <div class="text-center mb-3">
+      <span class="wb-logo wb-hero-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <h1 class="h4 fw-bold mb-1">{{ conf.site_name }}</h1>
+      <div class="wb-muted small">{{ conf.facility_name or '部屋・ベッド状況ボード' }}</div>
+    </div>
+    <div class="wb-card">
+      <div class="bd">
+        {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+        <form method="post" action="{{ url('/login') }}" id="loginForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="username">ユーザーID</label>
+            <input class="form-control form-control-lg" id="username" name="username" value="{{ username or '' }}" autocomplete="username" autocapitalize="off" required autofocus>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold" for="password">パスワード</label>
+            <input class="form-control form-control-lg" id="password" type="password" name="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn-primary btn-lg w-100" type="submit">ログイン</button>
+        </form>
+      </div>
+    </div>
+    {% if settings.DEMO_MODE %}
+    <div class="wb-card mt-3">
+      <div class="hd"><i class="bi bi-person-badge"></i>デモ用アカウント（クリックで入力）</div>
+      <div class="bd d-grid gap-2 wb-demo-accounts">
+        {% for u, pw, role, disp in demo_users %}
+        <button type="button" class="btn btn-outline-secondary" data-demo-user="{{ u }}" data-demo-pass="{{ pw }}">
+          <b>{{ disp }}</b><span class="small wb-muted ms-2">{{ u }} / {{ pw }}</span>
+        </button>
+        {% endfor %}
+        <a class="btn btn-link btn-sm" href="{{ url('/s/demo-signage') }}"><i class="bi bi-display me-1"></i>サイネージ表示（ログイン不要）を見る</a>
+      </div>
+    </div>
+    {% endif %}
+    <p class="text-center small wb-muted mt-4 mb-0">WardBoard {{ VERSION }} ・ 個人情報を扱わない状況共有ボード{% if settings.SOURCE_URL %}<br><a class="wb-muted" href="{{ settings.SOURCE_URL }}" rel="noopener" target="_blank">ソースコード（AGPL-3.0）</a>{% endif %}</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ static('js/login.js') }}"></script>{% endblock %}

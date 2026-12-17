@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja" data-bs-theme="{{ 'dark' if request.get_cookie('wb_theme') == 'dark' else 'light' }}" data-theme-pref="{{ request.get_cookie('wb_theme') or 'auto' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}{% endblock %}{{ conf.site_name }}</title>
+<script src="{{ static('js/theme.js') }}"></script>
+<link rel="icon" href="{{ static('img/favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ static('vendor/bootstrap/bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ static('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+<link rel="stylesheet" href="{{ static('css/app.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body class="{% if user %}has-nav{% endif %} {% block body_class %}{% endblock %}">
+{% if settings.DEMO_MODE %}
+<div class="wb-demo"><i class="bi bi-cone-striped"></i> <strong>デモサイト</strong>（{{ settings.DEMO_RUNTIME_LABEL }}）— 入力内容は毎日 {{ settings.DEMO_RESET_AT }} に初期状態へ戻ります。実在の患者情報は入力しないでください。</div>
+{% endif %}
+<header class="wb-header">
+  <div class="inner">
+    <a class="wb-brand" href="{{ url('/') }}">
+      <span class="wb-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="wb-brand-text"><b>{{ conf.site_name }}</b>{% if conf.facility_name %}<small>{{ conf.facility_name }}</small>{% endif %}</span>
+    </a>
+    {% if user %}
+    <nav class="wb-nav" aria-label="メインメニュー">
+      <a href="{{ url('/') }}" class="{{ 'active' if path.startswith('/board') or path == '/' }}"><i class="bi bi-grid-3x3-gap-fill"></i><span>ボード</span></a>
+      <a href="{{ url('/summary') }}" class="{{ 'active' if path.startswith('/summary') }}"><i class="bi bi-bar-chart-fill"></i><span>集計</span></a>
+      {% if user.has_role('operator') %}
+      <a href="{{ url('/logs') }}" class="{{ 'active' if path.startswith('/logs') }}"><i class="bi bi-clock-history"></i><span>履歴</span></a>
+      {% endif %}
+      {% if user.has_role('admin') %}
+      <a href="{{ url('/admin') }}" class="{{ 'active' if path.startswith('/admin') }}"><i class="bi bi-gear-fill"></i><span>管理</span></a>
+      {% endif %}
+    </nav>
+    {% endif %}
+    <div class="tools">
+      <button type="button" class="wb-iconbtn" data-theme-toggle title="表示テーマを切り替え（自動 → ライト → ダーク）" aria-label="表示テーマを切り替え">
+        <i class="bi bi-circle-half"></i>
+      </button>
+      {% if user %}
+      <div class="dropdown">
+        <button class="wb-user dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <span class="wb-avatar">{{ user.label[:1] }}</span>
+          <span class="wb-user-name">{{ user.label }}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+          <li><span class="dropdown-item-text small wb-muted">{{ user.username }} ・ {{ user.ROLE_LABELS[user.role] }}</span></li>
+          <li><a class="dropdown-item" href="{{ url('/account') }}"><i class="bi bi-person-gear me-2"></i>アカウント設定</a></li>
+          {% if settings.SOURCE_URL %}<li><a class="dropdown-item small" href="{{ settings.SOURCE_URL }}" rel="noopener" target="_blank"><i class="bi bi-code-slash me-2"></i>ソースコード（AGPL-3.0）</a></li>{% endif %}
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form method="post" action="{{ url('/logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>ログアウト</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{% if flashes %}
+<div class="wb-flashes">
+  {% for kind, msg in flashes %}
+  <div class="alert alert-{{ kind }} alert-dismissible fade show" role="status">{{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="閉じる"></button></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main class="wb-main {% block main_class %}{% endblock %}">
+{% block content %}{% endblock %}
+</main>
+
+<script src="{{ static('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ static('js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

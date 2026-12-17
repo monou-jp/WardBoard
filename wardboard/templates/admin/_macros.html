@@ -1,0 +1,6 @@
+{% macro post(action, label, cls='btn btn-sm btn-outline-secondary', confirm=None, extra={}) -%}
+<form method="post" action="{{ url(action) }}" class="d-inline"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">{% for k, v in extra.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <button class="{{ cls }}" type="submit">{{ label|safe }}</button>
+</form>
+{%- endmacro %}

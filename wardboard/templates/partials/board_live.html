@@ -1,0 +1,29 @@
+{% from "macros.html" import room_card %}
+{% set can_edit = user and user.has_role('operator') %}
+{% set show_el = conf.show_elapsed == '1' %}
+<div class="wb-summary" role="group" aria-label="状態ごとの件数（タップで強調表示）">
+  {% for s in statuses %}
+    {% set n = tally.by_status.get(s.id, 0) %}
+    {% if n or s.category in ('vacant', 'occupied') %}
+    <button type="button" class="wb-chip" data-filter="status:{{ s.id }}" style="--c:{{ s.color }}"><span class="dot"></span>{{ s.label }} <b>{{ n }}</b></button>
+    {% endif %}
+  {% endfor %}
+  {% if tally.cats.out %}<button type="button" class="wb-chip" data-filter="cat:out" style="--c:#94a3b8"><span class="dot"></span>休止 <b>{{ tally.cats.out }}</b></button>{% endif %}
+  {% if tally.cats.none %}<button type="button" class="wb-chip" data-filter="cat:none" style="--c:#e2e8f0"><span class="dot"></span>未設定 <b>{{ tally.cats.none }}</b></button>{% endif %}
+  <span class="wb-sep"></span>
+  {% if tally.alerts %}<button type="button" class="wb-chip alert" data-filter="alert"><i class="bi bi-alarm-fill"></i>滞留 <b>{{ tally.alerts }}</b></button>{% endif %}
+  {% for f in flags %}{% if tally.flags.get(f.id) %}
+    <button type="button" class="wb-chip" data-filter="flag:{{ f.id }}"><i class="bi {{ f.icon }}" style="color:{{ f.color }}"></i>{{ f.label }} <b>{{ tally.flags[f.id] }}</b></button>
+  {% endif %}{% endfor %}
+  {% if tally.rate is not none %}<span class="wb-chip rate static" title="使用中 ÷（総数 − 休止 − 使用不可）">稼働率 <b>{{ tally.rate }}%</b></span>{% endif %}
+</div>
+
+{% if rooms %}
+<div class="wb-rooms">
+  {% for room, units in rooms %}{{ room_card(room, units, True, show_el) }}{% endfor %}
+</div>
+{% else %}
+<div class="wb-empty wb-card"><i class="bi bi-door-open"></i>このエリアには部屋が登録されていません。
+  {% if user and user.has_role('admin') %}<div class="mt-2"><a class="btn btn-primary btn-sm" href="{{ url('/admin/layout', area=area.id) }}">部屋を登録する</a></div>{% endif %}
+</div>
+{% endif %}

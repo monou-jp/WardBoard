@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja" data-bs-theme="{{ view.theme }}" data-theme-fixed>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ view.name }} - {{ conf.site_name }}</title>
+<link rel="icon" href="{{ static('img/favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ static('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+<link rel="stylesheet" href="{{ static('css/app.css') }}">
+<link rel="stylesheet" href="{{ static('css/display.css') }}">
+</head>
+<body class="wb-display density-{{ view.density }}">
+<div class="ds-root" id="display"
+     data-live-src="{{ live_url }}" data-rev="" data-poll="{{ poll }}"
+     data-mode="{{ view.mode }}" data-rotate="{{ view.rotate_seconds }}"
+     data-areas="{{ areas|map(attribute='id')|join(',') }}" data-server-now="{{ now.isoformat() }}">
+  <header class="ds-head">
+    <div class="ds-brand">
+      <span class="wb-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <div><div class="ds-fac">{{ conf.facility_name or conf.site_name }}</div><div class="ds-sub">部屋・ベッド状況</div></div>
+    </div>
+    <div class="ds-dots" id="dsDots">{% if view.mode == 'rotate' and areas|length > 1 %}{% for a in areas %}<span data-area="{{ a.id }}">{{ a.name }}</span>{% endfor %}{% endif %}</div>
+    <div class="ds-clock"><div id="dsTime">--:--</div><div id="dsDate" class="ds-date"></div></div>
+  </header>
+  {% if settings.DEMO_MODE %}<div class="ds-demo">デモ表示（{{ settings.DEMO_RUNTIME_LABEL }}）</div>{% endif %}
+  <div class="ds-stale"><i class="bi bi-wifi-off"></i> サーバーと通信できていません — 表示が古い可能性があります</div>
+  <main id="live" class="ds-live">
+    {% if not areas %}<div class="ds-empty">表示するエリアがありません</div>{% endif %}
+  </main>
+  <footer class="ds-foot">
+    <span class="wb-sync" data-sync><span class="led"></span><span data-sync-text>接続中…</span></span>
+    <span class="ds-progress" id="dsProgress"><span></span></span>
+    <span>
+      {% if back_url %}<a href="{{ back_url }}" class="ds-btn"><i class="bi bi-arrow-left"></i> 戻る</a>{% endif %}
+      <button type="button" class="ds-btn" id="dsFull"><i class="bi bi-arrows-fullscreen"></i> 全画面</button>
+    </span>
+  </footer>
+</div>
+<script src="{{ static('js/app.js') }}"></script>
+<script src="{{ static('js/display.js') }}"></script>
+</body>
+</html>

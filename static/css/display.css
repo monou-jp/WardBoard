@@ -1,0 +1,57 @@
+/*! SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 門王 (monou.jp) */
+/* サイネージ（表示専用）画面 */
+*, *::before, *::after { box-sizing: border-box; }
+body.wb-display { margin: 0; min-height: 100vh; overflow-x: hidden; }
+[data-bs-theme="dark"] body.wb-display { background: #070b12; --wb-surface: #101826; --wb-border: #1e2a3b; }
+.ds-root { min-height: 100vh; display: flex; flex-direction: column; --room-min: 300px; --tile-min: 118px; }
+.density-compact .ds-root { --room-min: 220px; --tile-min: 88px; }
+.ds-head { display: flex; align-items: center; gap: 1.5rem; padding: 1rem 1.5rem .5rem; }
+.ds-brand { display: flex; align-items: center; gap: .9rem; }
+.ds-brand .wb-logo { width: 46px; height: 46px; border-radius: 12px; padding: 10px; gap: 4px; }
+.ds-fac { font-size: 1.35rem; font-weight: 800; letter-spacing: .03em; }
+.ds-sub { font-size: .85rem; color: var(--wb-muted); }
+.ds-dots { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 auto; }
+.ds-dots span { padding: .3rem .8rem; border-radius: 999px; font-size: .95rem; color: var(--wb-muted); border: 1px solid var(--wb-border); font-weight: 700; }
+.ds-dots span.on { background: var(--wb-brand); border-color: var(--wb-brand); color: #fff; }
+[data-bs-theme="dark"] .ds-dots span.on { color: #04262a; }
+.ds-clock { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
+.ds-clock #dsTime { font-size: 2.6rem; font-weight: 800; line-height: 1; letter-spacing: .02em; }
+.ds-date { color: var(--wb-muted); font-size: .95rem; margin-top: .2rem; }
+.ds-demo { margin: 0 1.5rem; padding: .25rem .8rem; border-radius: 8px; background: #3a2c08; color: #ffd98a; font-size: .85rem; display: inline-block; align-self: flex-start; }
+[data-bs-theme="light"] .ds-demo { background: #fff4d6; color: #6b4500; }
+.ds-stale { display: none; margin: .5rem 1.5rem 0; padding: .7rem 1rem; border-radius: 12px; background: #7f1d1d; color: #fff; font-weight: 700; font-size: 1.1rem; }
+.ds-root.is-stale .ds-stale { display: block; }
+.ds-live { flex: none; padding: .75rem 1.5rem 1rem; }
+.ds-area + .ds-area { margin-top: 1.5rem; }
+.ds-area-hd { display: flex; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: .9rem; }
+.ds-area-hd h1 { font-size: 2.2rem; font-weight: 800; margin: 0; letter-spacing: .03em; }
+.ds-sum { display: flex; gap: .6rem; flex-wrap: wrap; margin-left: auto; }
+.ds-kpi { display: flex; flex-direction: column; align-items: flex-end; padding: .35rem .9rem; border-radius: 12px; background: var(--wb-surface); border: 1px solid var(--wb-border); min-width: 92px; }
+.ds-kpi small { font-size: .8rem; color: var(--wb-muted); font-weight: 700; }
+.ds-kpi b { font-size: 2rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ds-kpi b i { font-style: normal; font-size: 1rem; color: var(--wb-muted); margin-left: .1rem; }
+.ds-kpi.vacant b { color: #22c55e; }
+[data-bs-theme="light"] .ds-kpi.vacant b { color: #15803d; }
+.ds-kpi.alert { background: #7f1d1d; border-color: #991b1b; }
+.ds-kpi.alert small, .ds-kpi.alert b { color: #fff; }
+.wb-display .wb-room-name { font-size: 1.45rem; }
+.wb-display .tile { min-height: 104px; padding: .6rem .7rem .5rem; }
+.wb-display .tile-name { font-size: 1.45rem; }
+.wb-display .tile-status { font-size: 1.12rem; }
+.wb-display .tile-status .bi { font-size: 1.4rem; }
+.wb-display .tile-time { font-size: .9rem; }
+.wb-display .tile-flag { width: 26px; height: 26px; font-size: .9rem; }
+.wb-display .wb-room.single .tile-status { font-size: 1.45rem; }
+.density-compact .wb-room-name { font-size: 1.15rem; }
+.density-compact .tile { min-height: 78px; }
+.density-compact .tile-name { font-size: 1.15rem; }
+.density-compact .tile-status { font-size: .95rem; }
+.density-compact .ds-area-hd h1 { font-size: 1.6rem; }
+.density-compact .ds-kpi b { font-size: 1.5rem; }
+.ds-foot { margin-top: auto; display: flex; align-items: center; gap: 1rem; padding: .5rem 1.5rem .8rem; color: var(--wb-muted); font-size: .85rem; }
+.ds-progress { flex: 1; height: 3px; background: var(--wb-border); border-radius: 3px; overflow: hidden; }
+.ds-progress span { display: block; height: 100%; width: 0; background: var(--wb-brand); }
+.ds-btn { background: transparent; border: 1px solid var(--wb-border); color: var(--wb-muted); border-radius: 8px; padding: .25rem .6rem; font-size: .8rem; text-decoration: none; margin-left: .3rem; }
+.ds-btn:hover { color: var(--wb-text); }
+.ds-empty { text-align: center; color: var(--wb-muted); font-size: 1.3rem; padding: 4rem 1rem; }
+:fullscreen .ds-btn { display: none; }

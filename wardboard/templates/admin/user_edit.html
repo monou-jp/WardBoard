@@ -1,0 +1,28 @@
+{% extends "admin/_base.html" %}
+{% block title %}ユーザーの編集 - {% endblock %}
+{% block admin %}
+<div class="wb-page-title"><a class="btn btn-sm btn-link px-0" href="{{ url('/admin/users') }}"><i class="bi bi-arrow-left"></i> ユーザー</a><h1>{{ 'ユーザーを編集' if item and item.id else 'ユーザーを追加' }}</h1></div>
+{% if protected %}<div class="alert alert-warning py-2">デモ用アカウントのため変更できません。</div>{% endif %}
+{% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+<div class="row"><div class="col-lg-7"><div class="wb-card"><div class="bd">
+<form method="post" action="{{ url('/admin/users/save') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  {% if item and item.id %}<input type="hidden" name="id" value="{{ item.id }}">{% endif %}
+  <fieldset {{ 'disabled' if protected }}>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6"><label class="form-label small fw-semibold">ユーザーID</label><input class="form-control" name="username" value="{{ item.username if item else '' }}" required pattern="[A-Za-z0-9_.@\-]{2,64}" autocomplete="off"></div>
+    <div class="col-sm-6"><label class="form-label small fw-semibold">表示名</label><input class="form-control" name="display_name" value="{{ item.display_name if item else '' }}" maxlength="64" placeholder="例: 3東 看護師"></div>
+  </div>
+  <div class="mb-3"><label class="form-label small fw-semibold">権限</label>
+    <div class="d-flex gap-3 flex-wrap">{% for k, v in roles.items() %}
+      <div class="form-check"><input class="form-check-input" type="radio" name="role" value="{{ k }}" id="r{{ k }}" {{ 'checked' if (item and item.role == k) or (not item and k == 'operator') }}><label class="form-check-label" for="r{{ k }}">{{ v }}</label></div>
+    {% endfor %}</div></div>
+  <div class="mb-3"><label class="form-label small fw-semibold">{{ '新しいパスワード（変更する場合のみ）' if item and item.id else 'パスワード' }}</label>
+    <input class="form-control" type="password" name="password" autocomplete="new-password" {{ '' if item and item.id else 'required' }} minlength="{{ settings.PASSWORD_MIN_LENGTH }}">
+    <div class="form-text">{{ settings.PASSWORD_MIN_LENGTH }} 文字以上。変更すると、そのユーザーのほかの端末のログインは解除されます。</div></div>
+  {% if item and item.id %}<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="uAct" {{ 'checked' if item.is_active }}><label class="form-check-label" for="uAct">有効（オフにするとログインできなくなります）</label></div>{% endif %}
+  <button class="btn btn-primary">保存</button>
+  </fieldset>
+</form>
+</div></div></div></div>
+{% endblock %}

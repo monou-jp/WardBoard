@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}初期セットアップ - {% endblock %}
+{% block content %}
+<div class="wb-auth">
+  <div class="wb-auth-card" style="width:min(520px,100%)">
+    <div class="text-center mb-3">
+      <span class="wb-logo wb-hero-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <h1 class="h4 fw-bold mb-1">WardBoard へようこそ</h1>
+      <div class="wb-muted small">最初に管理者アカウントを作成します</div>
+    </div>
+    <div class="wb-card"><div class="bd">
+      {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+      <form method="post" action="{{ url('/setup') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">施設名・部署名 <span class="wb-muted small">（任意・画面上部に表示）</span></label>
+          <input class="form-control" name="facility_name" placeholder="例: ○○病院 看護部" maxlength="60">
+        </div>
+        <hr>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">管理者のユーザーID</label>
+          <input class="form-control" name="username" value="{{ username or '' }}" required autocomplete="username">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">表示名 <span class="wb-muted small">（任意）</span></label>
+          <input class="form-control" name="display_name" placeholder="例: 情報システム課">
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6"><label class="form-label fw-semibold">パスワード</label>
+            <input class="form-control" type="password" name="password" required minlength="{{ settings.PASSWORD_MIN_LENGTH }}" autocomplete="new-password"></div>
+          <div class="col-sm-6"><label class="form-label fw-semibold">パスワード（確認）</label>
+            <input class="form-control" type="password" name="confirm" required autocomplete="new-password"></div>
+          <div class="form-text mt-1">{{ settings.PASSWORD_MIN_LENGTH }} 文字以上</div>
+        </div>
+        <button class="btn btn-primary btn-lg w-100">作成して始める</button>
+      </form>
+    </div></div>
+    <div class="alert alert-warning small mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i>このシステムは患者氏名・病名などの個人情報を入力・保存しない設計です。部屋名やベッド名にも個人情報を含めないでください。</div>
+  </div>
+</div>
+{% endblock %}

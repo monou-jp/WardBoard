@@ -1,0 +1,16 @@
+{# 色・アイコンの選択 UI（status_edit / flag_edit 共通） #}
+<div class="mb-3">
+  <label class="form-label small fw-semibold">色</label>
+  <div class="d-flex gap-2 align-items-center flex-wrap">
+    <input type="color" class="form-control form-control-color" name="color" id="colorInput" value="{{ item.color if item and item.color else default_color }}">
+    <div class="wb-swatches">{% for c in colors %}<button type="button" style="--c:{{ c }}" data-swatch="{{ c }}" data-target="#colorInput" title="{{ c }}" aria-label="{{ c }}"></button>{% endfor %}</div>
+  </div>
+  <div class="form-text">文字色（白／黒）は背景色に合わせて自動で決まります。色だけに頼らず、アイコンと表示名でも区別できるようにしています。</div>
+</div>
+<div class="mb-3">
+  <label class="form-label small fw-semibold">アイコン</label>
+  <div class="wb-icon-pick">
+    {% set cur = item.icon if item and item.icon else default_icon %}
+    {% for ic in icons %}<input type="radio" name="icon" id="ic{{ loop.index }}" value="{{ ic }}" {{ 'checked' if ic == cur }}><label for="ic{{ loop.index }}" title="{{ ic }}"><i class="bi {{ ic }}"></i></label>{% endfor %}
+  </div>
+</div>

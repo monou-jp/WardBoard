@@ -1,0 +1,26 @@
+name: 機能の提案
+description: 新しい機能や改善を提案する
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        WardBoard は **患者の個人情報を扱わない** ことを設計方針にしています。
+        自由記述欄など、個人情報が入力されうる機能は採用できない場合があります。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること・現場の運用
+      description: どのような場面で、何に困っているか
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案する内容
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 現在の代替手段

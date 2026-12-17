@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}集計 - {% endblock %}
+{% block content %}
+<div data-live-src="{{ url('/api/summary') }}" data-rev="{{ rev }}" data-poll="{{ conf.poll_interval }}" data-live-auto>
+  <div class="wb-page-title">
+    <h1>集計</h1>
+    <span class="wb-sync" data-sync><span class="led"></span><span data-sync-text>自動更新</span></span>
+    <div class="actions">
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url('/snapshot.csv') }}"><i class="bi bi-filetype-csv me-1"></i>現在の状況を CSV で保存</a>
+    </div>
+  </div>
+  <div class="alert alert-danger wb-stale"><i class="bi bi-wifi-off me-1"></i>サーバーと通信できていません。表示が古い可能性があります。</div>
+  <div id="live">{% include "partials/summary_live.html" %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------
+# WardBoard — Apache（CGI）用設定
+#   レンタルサーバーや既存の Apache に置くだけで動くようにするための設定です。
+#   ・index.cgi を CGI として実行
+#   ・mod_rewrite で URL から index.cgi を隠す（/wardboard/board/1 のような URL）
+#   ・ソースコード・データベースなどへの直接アクセスを禁止
+# ---------------------------------------------------------------
+Options +ExecCGI -Indexes
+AddHandler cgi-script .cgi
+DirectoryIndex index.cgi
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # RewriteBase はサーバーによって必要です（例: /wardboard/ に設置した場合）
+  # RewriteBase /wardboard/
+  # Authorization ヘッダーを CGI に渡す（将来の API 用）
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteRule ^index\.cgi(/.*)?$ - [L]
+  RewriteRule ^static/ - [L]
+  RewriteRule ^(.*)$ index.cgi/$1 [QSA,L]
+</IfModule>
+
+# git clone で設置した場合などに .git/ .github/ などのドット始まりのフォルダを隠す
+<IfModule mod_alias.c>
+  RedirectMatch 404 /\.(?!well-known/)
+</IfModule>
+
+# 直接見られては困るファイル（mod_rewrite が無効な環境向けの保険）
+<FilesMatch "\.(py|pyc|db|db-journal|db-wal|db-shm|sqlite3|txt|md|ini|cfg|toml|yml|yaml|log|example|bak|sh|bat|ps1)$|^(secret_key|LICENSE|NOTICE)$|^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|woff2?|svg|png)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>

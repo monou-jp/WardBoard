@@ -1,0 +1,48 @@
+{% extends "admin/_base.html" %}
+{% block title %}状態の編集 - {% endblock %}
+{% block admin %}
+<div class="wb-page-title"><a class="btn btn-sm btn-link px-0" href="{{ url('/admin/statuses') }}"><i class="bi bi-arrow-left"></i> 状態マスタ</a><h1>{{ '状態を編集' if item and item.id else '状態を追加' }}</h1></div>
+{% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url('/admin/statuses/save') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+{% if item and item.id %}<input type="hidden" name="id" value="{{ item.id }}">{% endif %}
+<div class="row g-3">
+  <div class="col-lg-8"><div class="wb-card"><div class="bd">
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6"><label class="form-label small fw-semibold">表示名</label><input class="form-control" name="label" value="{{ item.label if item else '' }}" required maxlength="32" placeholder="例: 清掃待ち"></div>
+      <div class="col-sm-6"><label class="form-label small fw-semibold">識別キー</label><input class="form-control" name="key" value="{{ item.key if item else '' }}" required pattern="[a-z0-9_]{1,32}" placeholder="例: wait_clean"><div class="form-text">半角英小文字・数字・_（CSV や連携で使う内部名）</div></div>
+    </div>
+    {% set default_color = '#0891b2' %}{% set default_icon = 'bi-circle' %}
+    {% include "admin/_picker.html" %}
+    <div class="row g-3">
+      <div class="col-sm-6"><label class="form-label small fw-semibold">区分（集計用）</label>
+        <select class="form-select" name="category">{% for k, v in categories.items() %}<option value="{{ k }}" {{ 'selected' if item and item.category == k }}>{{ v }}</option>{% endfor %}</select></div>
+      <div class="col-sm-6"><label class="form-label small fw-semibold">適用対象</label>
+        <div class="pt-1">
+          <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="applies_to_room" value="1" id="apR" {{ 'checked' if not item or item.applies_to_room }}><label class="form-check-label" for="apR">部屋</label></div>
+          <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="applies_to_bed" value="1" id="apB" {{ 'checked' if not item or item.applies_to_bed }}><label class="form-check-label" for="apB">ベッド</label></div>
+        </div></div>
+      <div class="col-sm-6"><label class="form-label small fw-semibold">滞留アラート</label>
+        <div class="input-group"><input class="form-control" type="number" name="alert_minutes" min="0" value="{{ item.alert_minutes if item else 0 }}"><span class="input-group-text">分を超えたら強調</span></div>
+        <div class="form-text">0 = アラートなし（例: 清掃待ち 60 分）</div></div>
+      <div class="col-sm-6"><label class="form-label small fw-semibold">日次の自動リセット先</label>
+        <select class="form-select" name="reset_to"><option value="">リセットしない</option>{% for o in others %}<option value="{{ o.id }}" {{ 'selected' if item and item.reset_to_id == o.id }}>→ {{ o.label }}</option>{% endfor %}</select>
+        <div class="form-text">「システム設定」の自動リセット時刻に、この状態をまとめて戻します。</div></div>
+      <div class="col-12">
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_initial" value="1" id="isInit" {{ 'checked' if item and item.is_initial }}><label class="form-check-label" for="isInit">新しく登録した部屋・ベッドの初期状態にする</label></div>
+        {% if item and item.id %}<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="isAct" {{ 'checked' if item.is_active }}><label class="form-check-label" for="isAct">有効（オフにするとボードで選べなくなります）</label></div>{% endif %}
+      </div>
+    </div>
+  </div></div></div>
+  <div class="col-lg-4">
+    <div class="wb-card" style="position:sticky;top:76px"><div class="hd">プレビュー</div><div class="bd">
+      <div data-preview class="d-grid gap-3">
+        <div class="tile wb-preview-tile" data-pv-color><span class="tile-top"><span class="tile-name">1</span></span><span class="tile-status"><i data-pv-icon class="bi bi-circle"></i><span data-pv-label></span></span><span class="tile-time">35分</span></div>
+        <div><span class="wb-pill" data-pv-color><i data-pv-icon class="bi"></i><span data-pv-label></span></span></div>
+      </div>
+      <button class="btn btn-primary w-100 mt-4">保存</button>
+    </div></div>
+  </div>
+</div>
+</form>
+{% endblock %}

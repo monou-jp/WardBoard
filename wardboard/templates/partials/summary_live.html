@@ -1,0 +1,57 @@
+{% set t = total %}
+<div class="wb-kpis">
+  <div class="wb-kpi"><div class="lb"><i class="bi bi-grid-3x3-gap"></i>総数</div><div class="vl">{{ t.total }}</div></div>
+  <div class="wb-kpi"><div class="lb"><span class="dot" style="width:.7rem;height:.7rem;border-radius:50%;background:#16a34a;display:inline-block"></span>空き</div><div class="vl" style="color:#16a34a">{{ t.cats.vacant }}</div></div>
+  <div class="wb-kpi"><div class="lb">使用中</div><div class="vl">{{ t.cats.occupied }}</div></div>
+  <div class="wb-kpi"><div class="lb">準備・清掃</div><div class="vl">{{ t.cats.prep }}</div></div>
+  <div class="wb-kpi"><div class="lb">稼働率</div><div class="vl">{{ t.rate if t.rate is not none else '—' }}<small>%</small></div></div>
+  <div class="wb-kpi"><div class="lb"><i class="bi bi-alarm-fill text-danger"></i>滞留アラート</div><div class="vl {{ 'text-danger' if t.alerts }}">{{ t.alerts }}</div></div>
+</div>
+
+<div class="wb-card mb-3">
+  <div class="hd"><i class="bi bi-table"></i>エリア別</div>
+  <div class="table-responsive">
+    <table class="table wb-table align-middle">
+      <thead><tr>
+        <th>エリア</th><th class="wb-num">総数</th>
+        {% for key, label in categories.items() %}<th class="wb-num">{{ label }}</th>{% endfor %}
+        <th class="wb-num">休止</th><th class="wb-num">稼働率</th><th style="min-width:180px">内訳</th><th class="wb-num">滞留</th>
+        {% for f in flags %}<th class="wb-num" title="{{ f.label }}"><i class="bi {{ f.icon }}" style="color:{{ f.color }}"></i> {{ f.label }}</th>{% endfor %}
+      </tr></thead>
+      <tbody>
+      {% for area, tl in rows %}
+        <tr>
+          <th><a href="{{ url('/board/%d' % area.id) }}">{{ area.name }}</a></th>
+          <td class="wb-num">{{ tl.total }}</td>
+          {% for key, label in categories.items() %}<td class="wb-num {{ 'fw-bold text-success' if key == 'vacant' and tl.cats[key] }}">{{ tl.cats[key] or '·' }}</td>{% endfor %}
+          <td class="wb-num">{{ tl.cats.out or '·' }}</td>
+          <td class="wb-num fw-bold">{{ '%.1f%%' % tl.rate if tl.rate is not none else '—' }}</td>
+          <td>
+            <div class="wb-stack" role="img" aria-label="状態の内訳">
+              {% for s in statuses %}{% set n = tl.by_status.get(s.id, 0) %}{% if n %}<span style="--c:{{ s.color }};flex:{{ n }}" title="{{ s.label }} {{ n }}"></span>{% endif %}{% endfor %}
+              {% if tl.cats.out %}<span style="--c:#cbd5e1;flex:{{ tl.cats.out }}" title="休止 {{ tl.cats.out }}"></span>{% endif %}
+            </div>
+          </td>
+          <td class="wb-num {{ 'text-danger fw-bold' if tl.alerts }}">{{ tl.alerts or '·' }}</td>
+          {% for f in flags %}<td class="wb-num">{{ tl.flags.get(f.id) or '·' }}</td>{% endfor %}
+        </tr>
+      {% else %}
+        <tr><td colspan="20" class="text-center wb-muted py-4">エリアが登録されていません。</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="bd pt-0"><div class="wb-legend">
+    {% for s in statuses %}<span><i class="sw" style="--c:{{ s.color }}"></i>{{ s.label }}</span>{% endfor %}<span><i class="sw" style="--c:#cbd5e1"></i>休止</span>
+  </div>
+  <p class="small wb-muted mt-2 mb-0">稼働率 = 使用中 ÷（総数 − 休止 − 使用不可）。ベッドを持たない部屋（診察室など）は部屋を 1 件として数えます。</p></div>
+</div>
+
+<div class="wb-card">
+  <div class="hd"><i class="bi bi-list-ol"></i>状態別（全エリア）</div>
+  <div class="bd"><div class="d-flex flex-wrap gap-2">
+    {% for s in statuses %}
+    <span class="wb-chip static" style="--c:{{ s.color }}"><span class="dot"></span>{{ s.label }} <b>{{ t.by_status.get(s.id, 0) }}</b></span>
+    {% endfor %}
+  </div></div>
+</div>

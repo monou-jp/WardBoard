@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wb-admin">
+  <nav class="wb-side" aria-label="管理メニュー">
+    <div class="grp">概要</div>
+    <a href="{{ url('/admin') }}" class="{{ 'active' if path == '/admin' }}"><i class="bi bi-speedometer2"></i>ダッシュボード</a>
+    <div class="grp">ボード構成</div>
+    <a href="{{ url('/admin/layout') }}" class="{{ 'active' if path.startswith('/admin/layout') or path.startswith('/admin/rooms') }}"><i class="bi bi-diagram-3"></i>エリア・部屋・ベッド</a>
+    <a href="{{ url('/admin/statuses') }}" class="{{ 'active' if path.startswith('/admin/statuses') }}"><i class="bi bi-palette"></i>状態マスタ</a>
+    <a href="{{ url('/admin/flags') }}" class="{{ 'active' if path.startswith('/admin/flags') }}"><i class="bi bi-flag"></i>フラグマスタ</a>
+    <div class="grp">利用者・表示</div>
+    <a href="{{ url('/admin/users') }}" class="{{ 'active' if path.startswith('/admin/users') }}"><i class="bi bi-people"></i>ユーザー</a>
+    <a href="{{ url('/admin/signage') }}" class="{{ 'active' if path.startswith('/admin/signage') }}"><i class="bi bi-display"></i>サイネージ</a>
+    <div class="grp">運用</div>
+    <a href="{{ url('/admin/settings') }}" class="{{ 'active' if path.startswith('/admin/settings') }}"><i class="bi bi-sliders"></i>システム設定</a>
+    <a href="{{ url('/logs') }}"><i class="bi bi-clock-history"></i>変更履歴</a>
+  </nav>
+  <div class="min-w-0">{% block admin %}{% endblock %}</div>
+</div>
+{% endblock %}

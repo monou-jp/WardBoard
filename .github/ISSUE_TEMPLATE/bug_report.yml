@@ -1,0 +1,55 @@
+name: 不具合の報告
+description: 動作がおかしい・エラーになるなどの問題を報告する
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **患者の氏名・病名・ID など個人情報や、施設の機密情報は絶対に書かないでください。**
+        スクリーンショットを添付する場合も、部屋名・表示名などに個人情報が写っていないか確認してください。
+        脆弱性は公開の Issue ではなく [非公開の報告](https://github.com/monou-jp/WardBoard/security/advisories/new) をご利用ください。
+  - type: textarea
+    id: what
+    attributes:
+      label: 何が起きたか
+      description: 期待した動作と実際の動作
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      placeholder: |
+        1. 運用ボードで ○○ を開く
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: WardBoard のバージョン
+      description: 管理 → ダッシュボード → システム情報、または /healthz で確認できます
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 動作方式
+      options:
+        - WSGI（waitress / gunicorn / mod_wsgi など）
+        - CGI（Apache / レンタルサーバー）
+        - manage.py run（開発用）
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 環境
+      placeholder: "例: Windows Server 2022 / Python 3.12 / Edge 131"
+  - type: textarea
+    id: logs
+    attributes:
+      label: エラーメッセージ・ログ
+      description: python manage.py check の出力やサーバーのエラーログなど（個人情報を含まないこと）
+      render: text

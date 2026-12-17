@@ -1,0 +1,34 @@
+{% extends "admin/_base.html" %}
+{% from "admin/_macros.html" import post with context %}
+{% block title %}サイネージ - {% endblock %}
+{% block admin %}
+<div class="wb-page-title"><h1>サイネージ</h1><div class="actions"><a class="btn btn-primary btn-sm" href="{{ url('/admin/signage/new') }}"><i class="bi bi-plus-lg me-1"></i>サイネージを追加</a></div></div>
+<p class="small wb-muted">ナースステーションのモニターなどに、<strong>ログインなしで</strong>表示できる専用 URL を発行します。URL を知っていれば誰でも閲覧できるため、院内ネットワークの端末だけで使ってください。漏えいした場合は「URL を再発行」で古い URL を無効にできます。</p>
+{% for s in items %}
+{% set full = request.urlparts.scheme ~ '://' ~ request.urlparts.netloc ~ url('/s/' ~ s.token) %}
+{% set on = s.last_seen_at and (now - s.last_seen_at).total_seconds() < 180 %}
+<div class="wb-card mb-3 {{ 'opacity-75' if not s.is_active }}">
+  <div class="hd"><i class="bi bi-display"></i>{{ s.name }}
+    {% if not s.is_active %}<span class="badge text-bg-secondary">停止中</span>{% endif %}
+    <span class="ms-auto wb-online {{ 'on' if on }}">{{ '表示中' if on else '未接続' }}<span class="wb-muted ms-1">（最終 {{ s.last_seen_at|dt }}）</span></span></div>
+  <div class="bd">
+    <div class="d-flex gap-2 align-items-center flex-wrap mb-2">
+      <div class="wb-url flex-grow-1">{{ full }}</div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-copy="{{ full }}"><i class="bi bi-clipboard me-1"></i>コピー</button>
+      <a class="btn btn-sm btn-outline-primary" href="{{ url('/s/' ~ s.token) }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>開く</a>
+    </div>
+    <div class="small wb-muted mb-3">
+      表示エリア: {% if s.area_ids %}{% for i in s.area_ids.split(',') %}{{ areas.get(i|int, '（削除済み）') }}{{ '、' if not loop.last }}{% endfor %}{% else %}すべて{% endif %}
+      ・ {{ '一画面にすべて表示' if s.mode == 'all' else ('%d 秒ごとに切り替え' % s.rotate_seconds) }}
+      ・ {{ 'ダーク' if s.theme == 'dark' else 'ライト' }} ・ {{ 'コンパクト' if s.density == 'compact' else '標準' }}
+    </div>
+    <a class="btn btn-sm btn-outline-primary" href="{{ url('/admin/signage/%d' % s.id) }}">設定</a>
+    {{ post('/admin/signage/%d/regen' % s.id, '<i class="bi bi-arrow-repeat me-1"></i>URL を再発行', confirm='URL を再発行すると、今の URL は使えなくなります。よろしいですか？') }}
+    {{ post('/admin/signage/%d/delete' % s.id, '<i class="bi bi-trash"></i>', 'btn btn-sm btn-outline-danger', confirm='サイネージ「' ~ s.name ~ '」を削除しますか？') }}
+  </div>
+</div>
+{% else %}
+<div class="wb-empty wb-card"><i class="bi bi-display"></i>サイネージはまだありません。</div>
+{% endfor %}
+<p class="small wb-muted">表示は {{ poll }} 秒ごとに自動更新されます。通信が途絶えると画面上部に赤い警告が出るので、古い情報のまま気づかず表示され続けることはありません。</p>
+{% endblock %}

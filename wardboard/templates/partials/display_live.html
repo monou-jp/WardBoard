@@ -1,0 +1,22 @@
+{% from "macros.html" import room_card %}
+{% for area, rooms, t in blocks %}
+<section class="ds-area">
+  <div class="ds-area-hd">
+    <h1>{{ area.name }}</h1>
+    {% if view.show_summary %}
+    <div class="ds-sum">
+      <span class="ds-kpi vacant"><small>空き</small><b>{{ t.cats.vacant }}</b></span>
+      <span class="ds-kpi"><small>使用中</small><b>{{ t.cats.occupied }}</b></span>
+      {% if t.cats.reserved %}<span class="ds-kpi"><small>確保済</small><b>{{ t.cats.reserved }}</b></span>{% endif %}
+      <span class="ds-kpi"><small>準備・清掃</small><b>{{ t.cats.prep }}</b></span>
+      {% if t.alerts %}<span class="ds-kpi alert"><small><i class="bi bi-alarm-fill"></i> 滞留</small><b>{{ t.alerts }}</b></span>{% endif %}
+      {% if t.rate is not none %}<span class="ds-kpi"><small>稼働率</small><b>{{ '%.0f' % t.rate }}<i>%</i></b></span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="wb-rooms">
+    {% for room, units in rooms %}{{ room_card(room, units, False, conf.show_elapsed == '1') }}{% endfor %}
+  </div>
+  {% if not rooms %}<div class="ds-empty">部屋が登録されていません</div>{% endif %}
+</section>
+{% endfor %}

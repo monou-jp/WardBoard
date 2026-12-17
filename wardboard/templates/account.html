@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}アカウント設定 - {% endblock %}
+{% block content %}
+<div class="wb-page-title"><h1>アカウント設定</h1></div>
+<div class="row"><div class="col-lg-6">
+<div class="wb-card"><div class="bd">
+  {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url('/account') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <dl class="wb-kv mb-4"><dt>ユーザーID</dt><dd>{{ user.username }}</dd><dt>権限</dt><dd>{{ user.ROLE_LABELS[user.role] }}</dd></dl>
+    <div class="mb-4"><label class="form-label fw-semibold">表示名</label>
+      <input class="form-control" name="display_name" value="{{ user.display_name }}" maxlength="64">
+      <div class="form-text">変更履歴に記録される名前です（職員名ではなく「3東 日勤リーダー」のような役割名でも構いません）。</div></div>
+    <h2 class="h6 fw-bold">パスワード変更 <span class="wb-muted small fw-normal">（変更する場合のみ）</span></h2>
+    <div class="mb-3"><label class="form-label">現在のパスワード</label><input class="form-control" type="password" name="current_password" autocomplete="current-password"></div>
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6"><label class="form-label">新しいパスワード</label><input class="form-control" type="password" name="new_password" autocomplete="new-password"></div>
+      <div class="col-sm-6"><label class="form-label">確認</label><input class="form-control" type="password" name="confirm" autocomplete="new-password"></div>
+    </div>
+    <button class="btn btn-primary">保存</button>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}

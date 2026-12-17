@@ -1,0 +1,45 @@
+{% extends "admin/_base.html" %}
+{% from "admin/_macros.html" import post with context %}
+{% block title %}システム設定 - {% endblock %}
+{% block admin %}
+<div class="wb-page-title"><h1>システム設定</h1></div>
+{% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url('/admin/settings') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<div class="wb-card mb-3"><div class="hd"><i class="bi bi-type"></i>表示</div><div class="bd row g-3">
+  <div class="col-md-6"><label class="form-label small fw-semibold">システム名</label><input class="form-control" name="site_name" value="{{ conf.site_name }}" maxlength="40"></div>
+  <div class="col-md-6"><label class="form-label small fw-semibold">施設名・部署名</label><input class="form-control" name="facility_name" value="{{ conf.facility_name }}" maxlength="60" placeholder="例: ○○病院"></div>
+  <div class="col-12">
+    <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="show_elapsed" value="1" id="sEl" {{ 'checked' if conf.show_elapsed == '1' }}><label class="form-check-label" for="sEl">各マスに「その状態になってからの経過時間」を表示する</label></div>
+  </div>
+</div></div>
+<div class="wb-card mb-3"><div class="hd"><i class="bi bi-arrow-repeat"></i>操作と自動更新</div><div class="bd row g-3">
+  <div class="col-md-6"><label class="form-label small fw-semibold">自動更新の間隔</label>
+    <div class="input-group"><input class="form-control" type="number" name="poll_interval" min="3" max="600" value="{{ conf.poll_interval }}"><span class="input-group-text">秒</span></div>
+    <div class="form-text">変更がないときの通信はごく小さいデータだけです。{% if settings.RUN_MODE == 'cgi' %}<b>CGI 動作中のため 10〜20 秒を推奨</b>（1 回の確認ごとに Python が起動します）。{% else %}WSGI 運用なら 5〜10 秒が目安です。{% endif %}</div></div>
+  <div class="col-md-6"><label class="form-label small fw-semibold">取り消しできる時間</label>
+    <div class="input-group"><input class="form-control" type="number" name="undo_seconds" min="0" max="3600" value="{{ conf.undo_seconds }}"><span class="input-group-text">秒</span></div>
+    <div class="form-text">変更直後に表示される「取り消す」ボタンの有効時間。0 で取り消し機能を無効化。</div></div>
+  <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="confirm_change" value="1" id="sCf" {{ 'checked' if conf.confirm_change == '1' }}><label class="form-check-label" for="sCf">状態を変更する前に確認画面を出す</label></div>
+    <div class="form-text">オフでも「取り消す」で直前の操作を戻せます。まとめて変更は常に確認します。</div></div>
+</div></div>
+<div class="wb-card mb-3"><div class="hd"><i class="bi bi-alarm"></i>日次の自動リセット</div><div class="bd row g-3">
+  <div class="col-md-4"><label class="form-label small fw-semibold">実行時刻</label><input class="form-control" type="time" name="auto_reset_at" value="{{ conf.auto_reset_at }}">
+    <div class="form-text">空欄 = 無効。cron 不要で、この時刻を過ぎた最初のアクセス時に 1 日 1 回だけ実行します（CGI でも動作）。</div></div>
+  <div class="col-md-8"><label class="form-label small fw-semibold">対象（状態マスタの「自動リセット先」で設定）</label>
+    <div class="d-flex flex-wrap gap-2 pt-1">{% for s in resettable %}<span class="wb-pill" style="--c:{{ s.color }};--t:{{ s.text_color }}">{{ s.label }}</span><i class="bi bi-arrow-right"></i><span class="wb-pill" style="--c:{{ s.reset_to.color }};--t:{{ s.reset_to.text_color }}">{{ s.reset_to.label }}</span><span class="me-3"></span>{% else %}<span class="small wb-muted">対象の状態がありません。</span>{% endfor %}</div></div>
+</div></div>
+<div class="wb-card mb-3"><div class="hd"><i class="bi bi-archive"></i>履歴</div><div class="bd row g-3">
+  <div class="col-md-4"><label class="form-label small fw-semibold">変更履歴の保存期間</label><div class="input-group"><input class="form-control" type="number" name="log_retention_days" min="0" value="{{ conf.log_retention_days }}"><span class="input-group-text">日</span></div>
+    <div class="form-text">0 = 無期限。期間を過ぎた履歴は毎日自動で削除されます。</div></div>
+</div></div>
+<button class="btn btn-primary px-4 mb-4">設定を保存</button>
+</form>
+
+<div class="wb-card"><div class="hd"><i class="bi bi-tools"></i>メンテナンス</div><div class="bd d-flex flex-wrap gap-2">
+  {{ post('/admin/run-reset', '<i class="bi bi-arrow-counterclockwise me-1"></i>今すぐ自動リセットを実行', confirm='自動リセットの対象をすべて戻します。よろしいですか？') }}
+  {{ post('/admin/purge-logs', '<i class="bi bi-trash me-1"></i>保存期間を過ぎた履歴を削除') }}
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url('/admin/backup') }}"><i class="bi bi-download me-1"></i>データベースをバックアップ</a>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url('/snapshot.csv') }}"><i class="bi bi-filetype-csv me-1"></i>現在の状況を CSV で保存</a>
+</div></div>
+{% endblock %}

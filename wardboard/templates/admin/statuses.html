@@ -1,0 +1,26 @@
+{% extends "admin/_base.html" %}
+{% from "admin/_macros.html" import post with context %}
+{% block title %}状態マスタ - {% endblock %}
+{% block admin %}
+<div class="wb-page-title"><h1>状態マスタ</h1><div class="actions"><a class="btn btn-primary btn-sm" href="{{ url('/admin/statuses/new') }}"><i class="bi bi-plus-lg me-1"></i>状態を追加</a></div></div>
+<p class="small wb-muted">ボードで選べる状態です。「区分」は集計（空き数・稼働率）に使います。「滞留アラート」を設定すると、その時間を超えたマスが赤枠で点滅します。</p>
+<div class="wb-card"><div class="table-responsive"><table class="table wb-table align-middle mb-0">
+  <thead><tr><th style="width:80px">順序</th><th>表示</th><th>識別キー</th><th>区分</th><th>適用</th><th>滞留アラート</th><th>自動リセット</th><th class="wb-num">使用数</th><th></th></tr></thead>
+  <tbody>
+  {% for s in items %}
+  <tr class="{{ 'opacity-50' if not s.is_active }}">
+    <td class="text-nowrap">{{ post('/admin/statuses/%d/move' % s.id, '<i class="bi bi-chevron-up"></i>', 'btn btn-sm btn-link p-0 px-1', extra={'dir': 'up'}) }}{{ post('/admin/statuses/%d/move' % s.id, '<i class="bi bi-chevron-down"></i>', 'btn btn-sm btn-link p-0 px-1', extra={'dir': 'down'}) }}</td>
+    <td><span class="wb-pill" style="--c:{{ s.color }};--t:{{ s.text_color }}"><i class="bi {{ s.icon }}"></i>{{ s.label }}</span>{% if s.is_initial %} <span class="badge text-bg-light border" title="新しく登録した部屋・ベッドの初期状態">初期</span>{% endif %}{% if not s.is_active %} <span class="badge text-bg-secondary">無効</span>{% endif %}</td>
+    <td><code>{{ s.key }}</code></td>
+    <td class="small">{{ categories[s.category] }}</td>
+    <td class="small">{{ '部屋' if s.applies_to_room }}{{ '・' if s.applies_to_room and s.applies_to_bed }}{{ 'ベッド' if s.applies_to_bed }}</td>
+    <td class="small">{{ ('%d 分' % s.alert_minutes) if s.alert_minutes else '—' }}</td>
+    <td class="small">{{ ('→ ' ~ s.reset_to.label) if s.reset_to else '—' }}</td>
+    <td class="wb-num">{{ usage[s.id] }}</td>
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url('/admin/statuses/%d' % s.id) }}">編集</a>
+      {% if not usage[s.id] %}{{ post('/admin/statuses/%d/delete' % s.id, '<i class="bi bi-trash"></i>', 'btn btn-sm btn-outline-danger', confirm='状態「' ~ s.label ~ '」を削除しますか？') }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "admin/_base.html" %}
+{% block title %}管理 - {% endblock %}
+{% block admin %}
+<div class="wb-page-title"><h1>管理ダッシュボード</h1></div>
+{% for w in warnings %}<div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle me-1"></i>{{ w }}</div>{% endfor %}
+<div class="wb-kpis">
+  <div class="wb-kpi"><div class="lb">エリア</div><div class="vl">{{ counts.areas }}</div></div>
+  <div class="wb-kpi"><div class="lb">部屋</div><div class="vl">{{ counts.rooms }}</div></div>
+  <div class="wb-kpi"><div class="lb">ベッド</div><div class="vl">{{ counts.beds }}</div></div>
+  <div class="wb-kpi"><div class="lb">ユーザー</div><div class="vl">{{ counts.users }}</div></div>
+  <div class="wb-kpi"><div class="lb">変更履歴</div><div class="vl">{{ '{:,}'.format(counts.logs) }}</div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="wb-card h-100"><div class="hd"><i class="bi bi-list-check"></i>導入チェックリスト</div><div class="bd">
+      {% for label, done, href in checks %}
+      <div class="wb-check"><i class="bi {{ 'bi-check-circle-fill' if done else 'bi-circle' }}"></i><a href="{{ url(href) }}" class="{{ 'wb-muted' if done }}">{{ label }}</a></div>
+      {% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="wb-card h-100"><div class="hd"><i class="bi bi-cpu"></i>システム情報</div><div class="bd">
+      <dl class="wb-kv">
+        <dt>バージョン</dt><dd>WardBoard {{ info.version }}</dd>
+        <dt>動作方式</dt><dd>{{ {'cgi': 'CGI（Apache 等）', 'wsgi': 'WSGI サーバー', 'dev': '開発用サーバー'}.get(info.mode, info.mode) }}{% if info.demo %} ・ <span class="badge text-bg-warning">デモモード</span>{% endif %}</dd>
+        <dt>Python</dt><dd>{{ info.python }}</dd>
+        <dt>データベース</dt><dd>{{ info.db }}（{{ '%.1f' % (info.db_size / 1024) }} KB）</dd>
+        <dt>サーバー時刻</dt><dd>{{ info.now.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+        <dt>リビジョン</dt><dd>{{ info.rev }}</dd>
+        <dt>ライセンス</dt><dd>AGPL-3.0-or-later{% if settings.SOURCE_URL %}（<a href="{{ settings.SOURCE_URL }}" rel="noopener" target="_blank">ソースコード</a>）{% endif %}</dd>
+      </dl>
+      <a class="btn btn-sm btn-outline-secondary mt-3" href="{{ url('/admin/backup') }}"><i class="bi bi-download me-1"></i>データベースをバックアップ</a>
+    </div></div>
+  </div>
+  {% if sigs %}
+  <div class="col-12">
+    <div class="wb-card"><div class="hd"><i class="bi bi-display"></i>サイネージの接続状況</div><div class="bd d-flex flex-wrap gap-3">
+      {% for s in sigs %}{% set on = s.last_seen_at and (info.now - s.last_seen_at).total_seconds() < 180 %}
+      <span class="wb-online {{ 'on' if on }}">{{ s.name }} <span class="wb-muted">（最終 {{ s.last_seen_at|dt }}）</span></span>
+      {% endfor %}
+    </div></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

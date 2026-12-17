@@ -1,0 +1,22 @@
+{% extends "admin/_base.html" %}
+{% from "admin/_macros.html" import post with context %}
+{% block title %}フラグマスタ - {% endblock %}
+{% block admin %}
+<div class="wb-page-title"><h1>フラグマスタ</h1><div class="actions"><a class="btn btn-primary btn-sm" href="{{ url('/admin/flags/new') }}"><i class="bi bi-plus-lg me-1"></i>フラグを追加</a></div></div>
+<p class="small wb-muted">状態とは別に、マスへアイコンで付けられる目印です（例: 入院予定・退院予定・感染対策）。<strong>自由記述欄はありません</strong>。個人情報が入る余地をなくすため、定型の項目だけを用意しています。</p>
+<div class="wb-card"><div class="table-responsive"><table class="table wb-table align-middle mb-0">
+  <thead><tr><th style="width:80px">順序</th><th>表示</th><th>識別キー</th><th>自動で外す</th><th></th></tr></thead>
+  <tbody>
+  {% for f in items %}
+  <tr class="{{ 'opacity-50' if not f.is_active }}">
+    <td class="text-nowrap">{{ post('/admin/flags/%d/move' % f.id, '<i class="bi bi-chevron-up"></i>', 'btn btn-sm btn-link p-0 px-1', extra={'dir': 'up'}) }}{{ post('/admin/flags/%d/move' % f.id, '<i class="bi bi-chevron-down"></i>', 'btn btn-sm btn-link p-0 px-1', extra={'dir': 'down'}) }}</td>
+    <td><span class="wb-flagpill" style="--fc:{{ f.color }}"><span class="tile-flag" style="--fc:{{ f.color }};box-shadow:0 0 0 1px var(--wb-border)"><i class="bi {{ f.icon }}"></i></span>{{ f.label }}</span>{% if not f.is_active %} <span class="badge text-bg-secondary">無効</span>{% endif %}</td>
+    <td><code>{{ f.key }}</code></td>
+    <td class="small">{{ ('状態が「' ~ categories[f.clear_on] ~ '」区分になったとき') if f.clear_on else '—' }}</td>
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url('/admin/flags/%d' % f.id) }}">編集</a>
+      {{ post('/admin/flags/%d/delete' % f.id, '<i class="bi bi-trash"></i>', 'btn btn-sm btn-outline-danger', confirm='フラグ「' ~ f.label ~ '」を削除しますか？付いているマスからも外れます。') }}</td>
+  </tr>
+  {% else %}<tr><td colspan="5" class="text-center wb-muted py-4">フラグがありません。</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

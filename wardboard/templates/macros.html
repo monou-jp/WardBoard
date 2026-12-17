@@ -1,0 +1,46 @@
+{# タイル（ベッド／部屋の 1 マス）#}
+{% macro tile(u, interactive=True, show_elapsed=True) -%}
+{%- set st = u.status -%}
+{%- set tag = 'button' if interactive else 'div' -%}
+<{{ tag }} {% if interactive %}type="button"{% endif %} class="tile cat-{{ u.category }}{% if u.alert %} is-alert{% endif %}"
+  {% if st and u.in_service %}style="--c:{{ st.color }};--t:{{ st.text_color }}"{% endif %}
+  data-key="{{ u.key }}" data-status="{{ st.id if st else '' }}" data-cat="{{ u.category }}"
+  data-flags="{{ u.flags|map(attribute='id')|join(',') }}"
+  {% if u.since %}data-since="{{ u.since.isoformat() }}"{% endif %}
+  {% if st and st.alert_minutes and u.in_service %}data-alert="{{ st.alert_minutes }}"{% endif %}
+  {% if interactive %}data-unit="{{ {'k': u.key, 'type': u.type, 'id': u.id, 'name': u.full_name, 'status': st.id if st else None, 'flags': u.flags|map(attribute='id')|list, 'since': u.since, 'by': u.updated_by, 'at': u.updated_at, 'out': not u.in_service, 'attr': u.room.attr}|tojson_attr }}"{% endif %}
+  aria-label="{{ u.full_name }}：{{ ('休止中' if not u.in_service else (st.label if st else '未設定')) }}{% for f in u.flags %}、{{ f.label }}{% endfor %}">
+  <span class="tile-top">
+    <span class="tile-name">{{ u.name }}</span>
+    {% if u.flags %}<span class="tile-flags">{% for f in u.flags %}<span class="tile-flag" style="--fc:{{ f.color }}" title="{{ f.label }}"><i class="bi {{ f.icon }}"></i></span>{% endfor %}</span>{% endif %}
+  </span>
+  <span class="tile-status">
+    {% if not u.in_service %}<i class="bi bi-slash-circle"></i>休止中
+    {% elif st %}<i class="bi {{ st.icon }}"></i>{{ st.label }}
+    {% else %}<i class="bi bi-question-circle"></i>未設定{% endif %}
+  </span>
+  <span class="tile-time">{% if show_elapsed and u.since and u.in_service %}<i class="bi bi-alarm-fill alert-ico"></i><span data-elapsed>{{ u.since|elapsed }}</span>{% endif %}</span>
+</{{ tag }}>
+{%- endmacro %}
+
+{% macro room_card(room, units, interactive=True, show_elapsed=True) -%}
+{%- set single = units|length == 1 and units[0].type == 'room' -%}
+{%- set vac = units|selectattr('category', 'equalto', 'vacant')|list|length -%}
+<section class="wb-room{% if single %} single{% endif %}{% if not room.in_service %} out{% endif %}" data-room="{{ room.id }}">
+  <header class="wb-room-hd">
+    <span class="wb-room-name">{{ room.name }}</span>
+    {% if room.attr %}<span class="wb-room-attr">{{ room.attr }}</span>{% endif %}
+    {% if not single %}<span class="wb-room-meta">空 <b>{{ vac }}</b> / {{ units|length }}</span>{% endif %}
+  </header>
+  <div class="wb-tiles">
+    {% for u in units %}{{ tile(u, interactive, show_elapsed) }}{% endfor %}
+  </div>
+</section>
+{%- endmacro %}
+
+{% macro status_pill(label, status_id, statuses_by_id) -%}
+{%- set s = statuses_by_id.get(status_id) if status_id else None -%}
+{% if s %}<span class="wb-pill" style="--c:{{ s.color }};--t:{{ s.text_color }}"><i class="bi {{ s.icon }}"></i>{{ label or s.label }}</span>
+{% elif label %}<span class="wb-pill" style="--c:#94a3b8">{{ label }}</span>
+{% else %}<span class="wb-pill ghost">未設定</span>{% endif %}
+{%- endmacro %}

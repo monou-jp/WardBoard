@@ -1,0 +1,115 @@
+{% extends "admin/_base.html" %}
+{% block title %}エリア・部屋・ベッド - {% endblock %}
+{% from "admin/_macros.html" import post with context %}
+{% block admin %}
+<div class="wb-page-title"><h1>エリア・部屋・ベッド</h1></div>
+<div class="alert alert-info small py-2"><i class="bi bi-shield-lock me-1"></i>部屋名・ベッド名・属性に<strong>患者氏名などの個人情報を入れない</strong>でください。ベッドを登録しない部屋（診察室など）は部屋単位で状態を管理します。</div>
+<div class="row g-3">
+  <div class="col-lg-3">
+    <div class="wb-card">
+      <div class="hd"><i class="bi bi-buildings"></i>エリア</div>
+      <div class="p-2 wb-area-list">
+        {% for a in areas %}
+        <a href="{{ url('/admin/layout', area=a.id) }}" class="{{ 'active' if area and area.id == a.id }}">
+          <span class="flex-grow-1">{{ a.name }}{% if not a.is_active %} <span class="badge text-bg-secondary">非表示</span>{% endif %}</span>
+          <span class="small wb-muted">{{ room_counts[a.id] }}室</span>
+        </a>
+        {% else %}<div class="p-2 small wb-muted">まだエリアがありません。</div>{% endfor %}
+        <a href="{{ url('/admin/layout', new=1) }}" class="{{ 'active' if not area }} text-primary"><i class="bi bi-plus-lg"></i>エリアを追加</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-9">
+    <div class="wb-card mb-3">
+      <div class="hd">{% if area %}<i class="bi bi-pencil-square"></i>エリアの設定{% else %}<i class="bi bi-plus-circle"></i>新しいエリア{% endif %}
+        {% if area %}<span class="ms-auto d-flex gap-1">
+          {{ post('/admin/areas/%d/move' % area.id, '<i class="bi bi-arrow-up"></i>', extra={'dir': 'up'}) }}
+          {{ post('/admin/areas/%d/move' % area.id, '<i class="bi bi-arrow-down"></i>', extra={'dir': 'down'}) }}
+          <a class="btn btn-sm btn-outline-primary" href="{{ url('/board/%d' % area.id) }}"><i class="bi bi-grid-3x3-gap me-1"></i>ボードで見る</a>
+        </span>{% endif %}
+      </div>
+      <div class="bd">
+        <form method="post" action="{{ url('/admin/areas/save') }}" class="row g-2 align-items-end">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          {% if area %}<input type="hidden" name="id" value="{{ area.id }}">{% endif %}
+          <div class="col-md-5"><label class="form-label small fw-semibold">エリア名</label><input class="form-control" name="name" value="{{ area.name if area else '' }}" placeholder="例: 3階東病棟 / 外来" required maxlength="64"></div>
+          <div class="col-md-3"><label class="form-label small fw-semibold">単位の呼び方</label><input class="form-control" name="unit_label" value="{{ area.unit_label if area else 'ベッド' }}" maxlength="16" list="unitLabels">
+            <datalist id="unitLabels"><option value="ベッド"><option value="ブース"><option value="チェア"><option value="枠"></datalist></div>
+          {% if area %}<div class="col-md-2"><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="is_active" id="aAct" value="1" {{ 'checked' if area.is_active }}><label class="form-check-label small" for="aAct">ボードに表示</label></div></div>{% endif %}
+          <div class="col-md-2"><button class="btn btn-primary w-100">{{ '保存' if area else '追加' }}</button></div>
+        </form>
+      </div>
+    </div>
+
+    {% if area %}
+    <div class="wb-card mb-3">
+      <div class="hd"><i class="bi bi-door-closed"></i>部屋（{{ rooms|length }}）</div>
+      <div class="table-responsive">
+        <table class="table wb-table align-middle mb-0">
+          <thead><tr><th style="width:80px">順序</th><th>部屋名</th><th>属性</th><th>ベッド</th><th>状態</th><th class="text-end">操作</th></tr></thead>
+          <tbody>
+          {% for r, beds in rooms %}
+          <tr class="{{ 'opacity-50' if not r.is_active }}">
+            <td class="text-nowrap">{{ post('/admin/rooms/%d/move' % r.id, '<i class="bi bi-chevron-up"></i>', 'btn btn-sm btn-link p-0 px-1', extra={'dir': 'up'}) }}{{ post('/admin/rooms/%d/move' % r.id, '<i class="bi bi-chevron-down"></i>', 'btn btn-sm btn-link p-0 px-1', extra={'dir': 'down'}) }}</td>
+            <td class="fw-bold"><a href="{{ url('/admin/rooms/%d' % r.id) }}">{{ r.name }}</a></td>
+            <td class="small">{{ r.attr }}</td>
+            <td>{% if beds %}<div class="d-flex flex-wrap gap-1">{% for b in beds %}<span class="wb-bedchip {{ 'off' if not b.in_service or not b.is_active }}">{{ b.name }}</span>{% endfor %}</div>{% else %}<span class="small wb-muted">部屋単位</span>{% endif %}</td>
+            <td class="small text-nowrap">
+              {% if not r.is_active %}<span class="badge text-bg-secondary">非表示</span>{% elif not r.in_service %}<span class="badge text-bg-warning">休止</span>{% else %}<span class="badge text-bg-success">運用中</span>{% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url('/admin/rooms/%d' % r.id) }}">編集</a>
+              {{ post('/admin/rooms/%d/toggle' % r.id, '休止' if r.in_service else '再開', extra={'field': 'in_service'}) }}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center wb-muted py-4">部屋がありません。下のフォームから追加してください。</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="wb-card mb-3">
+      <div class="hd"><i class="bi bi-plus-circle"></i>部屋をまとめて追加</div>
+      <div class="bd">
+        <form method="post" action="{{ url('/admin/rooms/add') }}" class="row g-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="area_id" value="{{ area.id }}">
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold">部屋名</label>
+            <textarea class="form-control" name="names" rows="3" required placeholder="301-310&#10;診察室1〜5&#10;処置室"></textarea>
+            <div class="form-text">改行・カンマ区切りで複数可。「301-310」のような範囲指定もできます。</div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">属性 <span class="wb-muted">（任意）</span></label>
+            <input class="form-control" name="attr" maxlength="32" placeholder="個室 / 陰圧 など" list="attrs">
+            <datalist id="attrs"><option value="個室"><option value="陰圧個室"><option value="観察室"><option value="内科"><option value="外科"></datalist>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">1 部屋あたりのベッド数</label>
+            <div class="input-group">
+              <input class="form-control" type="number" name="beds" min="0" max="26" value="4">
+              <select class="form-select" name="style"><option value="num">1, 2, 3…</option><option value="alpha">A, B, C…</option><option value="kana">ア, イ, ウ…</option></select>
+            </div>
+            <div class="form-text">0 にすると部屋単位で管理します（診察室など）。</div>
+          </div>
+          <div class="col-12"><button class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>追加する</button></div>
+        </form>
+      </div>
+    </div>
+
+    <details class="wb-card">
+      <summary class="hd text-danger" style="cursor:pointer"><i class="bi bi-trash"></i>このエリアを削除</summary>
+      <div class="bd">
+        <p class="small">エリア内のすべての部屋・ベッドが削除されます（変更履歴は残ります）。元に戻せません。一時的に隠したい場合は「ボードに表示」をオフにしてください。</p>
+        <form method="post" action="{{ url('/admin/areas/%d/delete' % area.id) }}" class="d-flex gap-2 flex-wrap">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <input class="form-control" style="max-width:260px" name="confirm_name" placeholder="確認のため「{{ area.name }}」と入力" required>
+          <button class="btn btn-danger">削除する</button>
+        </form>
+      </div>
+    </details>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

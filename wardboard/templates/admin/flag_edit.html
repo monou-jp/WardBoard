@@ -1,0 +1,33 @@
+{% extends "admin/_base.html" %}
+{% block title %}フラグの編集 - {% endblock %}
+{% block admin %}
+<div class="wb-page-title"><a class="btn btn-sm btn-link px-0" href="{{ url('/admin/flags') }}"><i class="bi bi-arrow-left"></i> フラグマスタ</a><h1>{{ 'フラグを編集' if item and item.id else 'フラグを追加' }}</h1></div>
+{% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url('/admin/flags/save') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+{% if item and item.id %}<input type="hidden" name="id" value="{{ item.id }}">{% endif %}
+<div class="row g-3">
+  <div class="col-lg-8"><div class="wb-card"><div class="bd">
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6"><label class="form-label small fw-semibold">表示名</label><input class="form-control" name="label" value="{{ item.label if item else '' }}" required maxlength="32" placeholder="例: 退院予定"></div>
+      <div class="col-sm-6"><label class="form-label small fw-semibold">識別キー</label><input class="form-control" name="key" value="{{ item.key if item else '' }}" required pattern="[a-z0-9_]{1,32}" placeholder="例: discharge_plan"></div>
+    </div>
+    {% set default_color = '#7c3aed' %}{% set default_icon = 'bi-flag-fill' %}
+    {% include "admin/_picker.html" %}
+    <div class="mb-3"><label class="form-label small fw-semibold">自動で外すタイミング</label>
+      <select class="form-select" name="clear_on"><option value="">自動では外さない</option>{% for k, v in categories.items() %}<option value="{{ k }}" {{ 'selected' if item and item.clear_on == k }}>状態が「{{ v }}」区分に変わったとき</option>{% endfor %}</select>
+      <div class="form-text">例: 「退院予定」は空きになったら外す／「入院予定」は使用中になったら外す</div></div>
+    {% if item and item.id %}<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="isAct" {{ 'checked' if item.is_active }}><label class="form-check-label" for="isAct">有効</label></div>{% endif %}
+  </div></div></div>
+  <div class="col-lg-4">
+    <div class="wb-card" style="position:sticky;top:76px"><div class="hd">プレビュー</div><div class="bd">
+      <div data-preview>
+        <div class="tile wb-preview-tile" style="--c:#4f46e5;--t:#fff"><span class="tile-top"><span class="tile-name">2</span><span class="tile-flags"><span class="tile-flag" data-pv-flag><i data-pv-icon class="bi"></i></span></span></span><span class="tile-status"><i class="bi bi-person-fill"></i>使用中</span><span class="tile-time">3時間</span></div>
+        <div class="mt-3"><span class="wb-flag-btn" aria-pressed="true" data-pv-flag><span class="ic"><i data-pv-icon class="bi"></i></span><span data-pv-label></span></span></div>
+      </div>
+      <button class="btn btn-primary w-100 mt-4">保存</button>
+    </div></div>
+  </div>
+</div>
+</form>
+{% endblock %}

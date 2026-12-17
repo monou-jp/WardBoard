@@ -1,0 +1,45 @@
+# ---- 実行時データ（DB・秘密鍵・ローカル設定）は絶対にコミットしない ----
+/instance/*
+!/instance/.htaccess
+!/instance/config.example.py
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite3
+secret_key
+.env
+.env.*
+
+# ---- CGI 用に pip install -t lib で入れたライブラリ ----
+/lib/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ---- エディタ・OS ----
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- ログ・バックアップ ----
+*.log
+*.bak
+wardboard_*.db

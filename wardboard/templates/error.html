@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} - {% endblock %}
+{% block content %}
+<div class="wb-empty wb-card">
+  <i class="bi {{ 'bi-lock' if code in (401, 403) else ('bi-signpost-split' if code == 404 else 'bi-exclamation-octagon') }}"></i>
+  <h1 class="h5 fw-bold">{{ {400: 'リクエストを処理できません', 403: 'アクセスできません', 404: 'ページが見つかりません', 405: '利用できない操作です'}.get(code, 'エラーが発生しました') }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url('/') }}">トップへ戻る</a>
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WardBoard — 病棟・外来の部屋／ベッド状況ボード（オープンソース）</title>
+<meta name="description" content="病棟や外来のホワイトボード運用をWeb化。部屋とベッドの状態を一目で共有。個人情報を扱わない設計で、院内サーバーや既存のApache(CGI)でもすぐ動くオープンソースソフトウェアです。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230b6e78%27/%3E%3Crect x=%277%27 y=%277%27 width=%278%27 height=%278%27 rx=%272%27 fill=%27%23fff%27/%3E%3Crect x=%2717%27 y=%277%27 width=%278%27 height=%278%27 rx=%272%27 fill=%27%238ef0c4%27/%3E%3Crect x=%277%27 y=%2717%27 width=%278%27 height=%278%27 rx=%272%27 fill=%27%23ffd27a%27/%3E%3Crect x=%2717%27 y=%2717%27 width=%278%27 height=%278%27 rx=%272%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<style>
+:root{--brand:#0b6e78;--brand2:#075059;--soft:#e3f3f4;--ink:#0f172a;--muted:#5b6676;--line:#dde3ea;--bg:#f6f8fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,system-ui,sans-serif;color:var(--ink);line-height:1.75;background:#fff;font-feature-settings:"palt" 1}
+a{color:var(--brand)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;gap:12px;padding:16px 0}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--brand);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:7px}
+.logo i{border-radius:2px;background:#fff}.logo i:nth-child(2){background:#8ef0c4}.logo i:nth-child(3){background:#ffd27a}
+header.top b{font-size:1.1rem}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:.92rem}
+header.top nav a{color:var(--muted);text-decoration:none}
+.hero{background:linear-gradient(180deg,#eef7f8,#fff);padding:56px 0 24px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.3;margin:0 0 16px;letter-spacing:.02em}
+.hero h1 em{font-style:normal;color:var(--brand)}
+.hero p.lead{font-size:1.12rem;color:#334155;max-width:760px;margin:0 0 24px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid var(--brand)}
+.btn.primary{background:var(--brand);color:#fff}.btn.ghost{color:var(--brand);background:#fff}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.badges span{font-size:.82rem;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+.shot{border-radius:14px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(15,23,42,.12);display:block;width:100%;height:auto}
+section{padding:64px 0}
+section.alt{background:var(--bg)}
+h2{font-size:1.75rem;margin:0 0 8px;letter-spacing:.02em}
+.sub{color:var(--muted);margin:0 0 32px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin:0 0 6px;font-size:1.05rem;display:flex;gap:10px;align-items:center}
+.card h3 .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:.95rem;flex:none}
+.card p{margin:0;color:#475569;font-size:.94rem}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+@media(max-width:860px){.two{grid-template-columns:1fr}header.top nav{display:none}}
+.check{list-style:none;padding:0;margin:0}
+.check li{padding:8px 0 8px 30px;position:relative;border-bottom:1px dashed var(--line)}
+.check li::before{content:"";position:absolute;left:4px;top:15px;width:14px;height:8px;border-left:3px solid var(--brand);border-bottom:3px solid var(--brand);transform:rotate(-45deg)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:.94rem;vertical-align:top}
+th{background:#f1f5f9;font-weight:700;color:#334155}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:12px;overflow:auto;font-size:.88rem;line-height:1.6}
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{display:flex;gap:14px}
+.step::before{counter-increment:s;content:counter(s);flex:none;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.note{background:#fff8e6;border:1px solid #f4dc9b;border-radius:12px;padding:14px 18px;color:#6b4500;font-size:.94rem}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.gallery figure{margin:0}.gallery figcaption{font-size:.88rem;color:var(--muted);margin-top:8px;text-align:center}
+footer{padding:36px 0;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="logo"><i></i><i></i><i></i><i></i></span><b>WardBoard</b>
+    <nav><a href="#features">機能</a><a href="#privacy">個人情報</a><a href="#install">導入</a><a href="#demo">デモ</a><a href="https://github.com/monou-jp/WardBoard">GitHub</a></nav>
+  </header>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="badges"><span>オープンソース（AGPL-3.0-or-later）</span><span>個人情報を扱わない設計</span><span>院内LAN・閉域網で動作</span><span>CGI / WSGI 両対応</span></div>
+    <h1>病棟のホワイトボードを、<br><em>どの端末からでも見える</em>ボードに。</h1>
+    <p class="lead">WardBoard は、部屋やベッドの「空き・使用中・清掃待ち」といった<strong>いまの状態</strong>を、ナースステーション・外来・病床管理の担当者で一目で共有するための軽量な Web システムです。患者氏名を書かないので、廊下側のモニターにもそのまま映せます。</p>
+    <div class="btns">
+      <!-- デモ URL は公開先に合わせて変更してください -->
+      <a class="btn primary" href="#demo">デモを触ってみる</a>
+      <a class="btn ghost" href="#install">導入方法を見る</a>
+    </div>
+    <img class="shot" src="img/board.png" alt="運用ボード画面。部屋ごとにベッドの状態が色とアイコンで表示されている" width="1360" height="860">
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>現場の「見たい」「すぐ直したい」に応える機能</h2>
+    <p class="sub">タップして状態を選ぶだけ。変更は数秒でほかの端末とモニターに反映されます。</p>
+    <div class="grid">
+      <div class="card"><h3><span class="ic" style="background:#16a34a">▦</span>一目でわかるボード</h3><p>エリアごとに部屋とベッドをタイル表示。色・アイコン・文字の3つで区別するので、色覚の多様性にも配慮しています。</p></div>
+      <div class="card"><h3><span class="ic" style="background:#d97706">⏱</span>経過時間と滞留アラート</h3><p>「清掃待ち 1時間5分」のように経過時間を表示。設定した時間を超えると赤枠で点滅し、対応漏れを防ぎます。</p></div>
+      <div class="card"><h3><span class="ic" style="background:#0d9488">⚑</span>定型フラグ</h3><p>入院予定・退院予定・感染対策・転倒注意などをアイコンで付与。自由記述欄はなく、個人情報が入りません。</p></div>
+      <div class="card"><h3><span class="ic" style="background:#3d5a80">⟲</span>自動更新と取り消し</h3><p>ほかの端末の変更を自動反映。押し間違えても「取り消す」ですぐ元に戻せます。複数ベッドのまとめて変更にも対応。</p></div>
+      <div class="card"><h3><span class="ic" style="background:#0f172a">▣</span>サイネージ表示</h3><p>ログイン不要のトークン付き URL をモニターで開くだけ。大きな文字・時計・エリア自動切替。画面に収まるよう自動で縮小します。</p></div>
+      <div class="card"><h3><span class="ic" style="background:#7c3aed">∑</span>集計と履歴</h3><p>空き数・稼働率・状態の内訳をエリア別に集計。誰がいつ何を変えたかの履歴を残し、CSV で出力できます。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="gallery">
+      <figure><img class="shot" src="img/signage.png" alt="サイネージ表示" loading="lazy"><figcaption>ナースステーションのモニター（サイネージ）</figcaption></figure>
+      <figure><img class="shot" src="img/dialog.png" alt="状態変更ダイアログ" loading="lazy"><figcaption>タップで状態を選び、フラグを付け外し</figcaption></figure>
+      <figure><img class="shot" src="img/summary.png" alt="集計画面" loading="lazy"><figcaption>エリア別の空き数・稼働率</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap two">
+    <div>
+      <h2>個人情報を「入力できない」設計</h2>
+      <p class="sub">情報漏えい対策の一番確実な方法は、そもそも持たないことです。</p>
+      <ul class="check">
+        <li>患者氏名・病名・ID を保存する項目がデータベースに存在しません</li>
+        <li>ボードで入力できるのは、マスタから選ぶ「状態」と「フラグ」だけ</li>
+        <li>外部 CDN を読み込まず、院内ネットワークだけで完結</li>
+        <li>CSRF 対策・ログイン試行制限・セキュリティヘッダーを標準装備</li>
+        <li>変更履歴で「誰が・いつ・何を」変えたかを追跡可能</li>
+      </ul>
+    </div>
+    <img class="shot" src="img/mobile.png" alt="スマートフォン表示" loading="lazy" style="max-width:320px;justify-self:center">
+  </div>
+</section>
+
+<section id="install" class="alt">
+  <div class="wrap">
+    <h2>院内サーバーにも、既存の Apache にも</h2>
+    <p class="sub">Python と SQLite だけで動きます。データベースサーバーは不要です。</p>
+    <table>
+      <tr><th style="width:24%"></th><th>WSGI（推奨）</th><th>CGI</th></tr>
+      <tr><td>想定環境</td><td>院内の Windows / Linux サーバー（waitress・gunicorn・mod_wsgi）</td><td>既存の Apache、レンタルサーバー</td></tr>
+      <tr><td>機能</td><td>すべて</td><td><strong>すべて同じ</strong>（自動更新も CGI で動く軽量ポーリング）</td></tr>
+      <tr><td>自動更新の目安</td><td>5〜10 秒</td><td>10〜20 秒</td></tr>
+      <tr><td>定期処理</td><td colspan="2">日次自動リセット・履歴削除はアクセス時に 1 日 1 回実行（cron 不要）</td></tr>
+    </table>
+    <div class="two" style="margin-top:32px;align-items:start">
+      <div class="steps">
+        <div class="step"><div><b>ライブラリを入れる</b><br><code>pip install -r requirements.txt waitress</code></div></div>
+        <div class="step"><div><b>起動する</b><br><code>python manage.py run --host 0.0.0.0</code></div></div>
+        <div class="step"><div><b>ブラウザで初期セットアップ</b><br>最初の管理者を作成（既定パスワードはありません）</div></div>
+        <div class="step"><div><b>エリア・部屋を登録</b><br>「301-310、各4床」のように範囲指定で一括登録</div></div>
+      </div>
+      <div>
+        <p style="margin-top:0"><b>CGI の場合</b>はフォルダを公開ディレクトリに置き、<code>index.cgi</code> に実行権限を付けるだけ。同梱の <code>.htaccess</code> が URL の整形とデータの保護を行います。</p>
+<pre>pip install --user -r requirements.txt
+chmod 755 index.cgi
+python3 manage.py check</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap two">
+    <div>
+      <h2>デモサイト</h2>
+      <p>デモは<strong>レンタルサーバーの CGI</strong> で動いています。院内では WSGI での運用をおすすめしますが、CGI でも同じ機能をお試しいただけます。</p>
+      <p>ログイン画面に表示されるデモアカウント（管理者・看護師・閲覧者）をクリックするとすぐに操作できます。入力内容は毎日 04:00 に初期状態へ戻ります。</p>
+      <div class="note">デモには実在の患者情報を入力しないでください。</div>
+    </div>
+    <div class="card">
+      <h3>デモアカウント</h3>
+      <table style="margin-top:8px">
+        <tr><th>役割</th><th>ID / パスワード</th></tr>
+        <tr><td>管理者</td><td><code>admin / admin1234</code></td></tr>
+        <tr><td>看護師（更新可）</td><td><code>nurse / nurse1234</code></td></tr>
+        <tr><td>閲覧のみ</td><td><code>viewer / viewer1234</code></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">WardBoard — <a href="https://github.com/monou-jp/WardBoard/blob/main/LICENSING.md">GNU AGPL-3.0-or-later / 商用ライセンス</a> ・ 開発: <a href="https://monou.jp/">門王（monou.jp）</a> ・ 導入支援・カスタマイズ・商用ライセンスのご相談もお受けしています。</div>
+</footer>
+</body>
+</html>

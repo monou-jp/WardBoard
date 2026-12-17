@@ -1,0 +1,30 @@
+{% extends "admin/_base.html" %}
+{% block title %}サイネージの設定 - {% endblock %}
+{% block admin %}
+<div class="wb-page-title"><a class="btn btn-sm btn-link px-0" href="{{ url('/admin/signage') }}"><i class="bi bi-arrow-left"></i> サイネージ</a><h1>{{ 'サイネージの設定' if item else 'サイネージを追加' }}</h1></div>
+{% set sel = (item.area_ids.split(',') if item and item.area_ids else []) %}
+<div class="row"><div class="col-lg-8"><div class="wb-card"><div class="bd">
+<form method="post" action="{{ url('/admin/signage/save') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  {% if item %}<input type="hidden" name="id" value="{{ item.id }}">{% endif %}
+  <div class="mb-3"><label class="form-label small fw-semibold">名前（設置場所）</label><input class="form-control" name="name" value="{{ item.name if item else '' }}" required maxlength="64" placeholder="例: 3階ナースステーション 壁面モニター"></div>
+  <div class="mb-3"><label class="form-label small fw-semibold">表示するエリア</label>
+    <div class="d-flex flex-wrap gap-3">{% for a in areas %}
+      <div class="form-check"><input class="form-check-input" type="checkbox" name="area_ids" value="{{ a.id }}" id="sa{{ a.id }}" {{ 'checked' if a.id|string in sel }}><label class="form-check-label" for="sa{{ a.id }}">{{ a.name }}</label></div>
+    {% endfor %}</div>
+    <div class="form-text">何も選ばないと、すべてのエリアを表示します。</div></div>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6"><label class="form-label small fw-semibold">表示方法</label>
+      <select class="form-select" name="mode"><option value="rotate" {{ 'selected' if not item or item.mode == 'rotate' }}>エリアを順番に切り替える</option><option value="all" {{ 'selected' if item and item.mode == 'all' }}>すべてのエリアを一画面に</option></select></div>
+    <div class="col-sm-6"><label class="form-label small fw-semibold">切り替え間隔</label><div class="input-group"><input class="form-control" type="number" name="rotate_seconds" min="5" max="600" value="{{ item.rotate_seconds if item else 20 }}"><span class="input-group-text">秒</span></div></div>
+    <div class="col-sm-6"><label class="form-label small fw-semibold">配色</label>
+      <select class="form-select" name="theme"><option value="dark" {{ 'selected' if not item or item.theme == 'dark' }}>ダーク（モニター向け・焼き付き軽減）</option><option value="light" {{ 'selected' if item and item.theme == 'light' }}>ライト</option></select></div>
+    <div class="col-sm-6"><label class="form-label small fw-semibold">文字の大きさ</label>
+      <select class="form-select" name="density"><option value="normal" {{ 'selected' if not item or item.density == 'normal' }}>標準（大きめ）</option><option value="compact" {{ 'selected' if item and item.density == 'compact' }}>コンパクト（部屋数が多い場合）</option></select></div>
+  </div>
+  <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="show_summary" value="1" id="sSum" {{ 'checked' if not item or item.show_summary }}><label class="form-check-label" for="sSum">空き数・稼働率などのサマリーを表示</label></div>
+  {% if item %}<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="sAct" {{ 'checked' if item.is_active }}><label class="form-check-label" for="sAct">有効（オフにすると URL にアクセスできなくなります）</label></div>{% endif %}
+  <button class="btn btn-primary mt-3">保存</button>
+</form>
+</div></div></div></div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "admin/_base.html" %}
+{% from "admin/_macros.html" import post with context %}
+{% block title %}ユーザー - {% endblock %}
+{% block admin %}
+<div class="wb-page-title"><h1>ユーザー</h1><div class="actions"><a class="btn btn-primary btn-sm" href="{{ url('/admin/users/new') }}"><i class="bi bi-person-plus me-1"></i>ユーザーを追加</a></div></div>
+<div class="row g-2 mb-3 small">
+  <div class="col-md-4"><div class="wb-card bd p-3"><b>閲覧のみ</b><div class="wb-muted">ボード・集計を見るだけ。ナースステーション以外の部署向け。</div></div></div>
+  <div class="col-md-4"><div class="wb-card bd p-3"><b>更新可</b><div class="wb-muted">状態・フラグを変更できる。履歴も閲覧可。病棟・外来スタッフ向け。</div></div></div>
+  <div class="col-md-4"><div class="wb-card bd p-3"><b>管理者</b><div class="wb-muted">構成・マスタ・ユーザー・設定を管理。</div></div></div>
+</div>
+<div class="wb-card"><div class="table-responsive"><table class="table wb-table align-middle mb-0">
+  <thead><tr><th>ユーザーID</th><th>表示名</th><th>権限</th><th>状態</th><th>最終ログイン</th><th></th></tr></thead>
+  <tbody>
+  {% for u in items %}
+  <tr class="{{ 'opacity-50' if not u.is_active }}">
+    <td class="fw-semibold">{{ u.username }}{% if u.id == user.id %} <span class="badge text-bg-light border">自分</span>{% endif %}</td>
+    <td>{{ u.display_name }}</td>
+    <td><span class="badge {{ {'admin': 'text-bg-dark', 'operator': 'text-bg-primary', 'viewer': 'text-bg-light border'}[u.role] }}">{{ roles[u.role] }}</span></td>
+    <td class="small">{% if not u.is_active %}無効{% elif u.locked_until and u.locked_until > now %}<span class="text-danger">ロック中</span>{% else %}有効{% endif %}</td>
+    <td class="small">{{ u.last_login_at|dt('%Y-%m-%d %H:%M') }}</td>
+    <td class="text-end text-nowrap">
+      {% if u.locked_until and u.locked_until > now %}{{ post('/admin/users/%d/unlock' % u.id, 'ロック解除') }}{% endif %}
+      <a class="btn btn-sm btn-outline-primary" href="{{ url('/admin/users/%d' % u.id) }}">編集</a>
+      {% if u.id != user.id %}{{ post('/admin/users/%d/delete' % u.id, '<i class="bi bi-trash"></i>', 'btn btn-sm btn-outline-danger', confirm='ユーザー「' ~ u.username ~ '」を削除しますか？変更履歴の記録は残ります。') }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+<p class="small wb-muted mt-2">共用端末では「部署名のアカウント（例: 3east）」を作る運用も可能です。変更履歴には表示名が記録されます。</p>
+{% endblock %}

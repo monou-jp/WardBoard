@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ area.name }} - {% endblock %}
+{% block content %}
+{% set can_edit = user.has_role('operator') %}
+<nav class="wb-tabs" aria-label="エリア">
+  {% for a in areas %}
+    {% set t = area_tallies.get(a.id) %}
+    <a class="wb-tab {{ 'active' if a.id == area.id }}" href="{{ url('/board/%d' % a.id) }}">
+      {{ a.name }}
+      {% if t %}<span class="cnt {{ 'zero' if not t.cats.vacant }}" title="空き">空 {{ t.cats.vacant }}</span>{% if t.alerts %}<span class="al" title="滞留アラート"><i class="bi bi-alarm-fill"></i>{{ t.alerts }}</span>{% endif %}{% endif %}
+    </a>
+  {% endfor %}
+</nav>
+
+<div class="wb-board" id="board"
+     data-live-src="{{ url('/api/board/%d' % area.id) }}" data-rev="{{ rev }}"
+     data-poll="{{ conf.poll_interval }}" data-server-now="{{ now.isoformat() }}">
+  <div class="wb-page-title wb-toolbar">
+    <h1>{{ area.name }}</h1>
+    <span class="wb-sync" data-sync title="ほかの端末での変更を自動で反映します"><span class="led"></span><span data-sync-text>自動更新 {{ conf.poll_interval }}秒</span></span>
+    <div class="actions">
+      {% if can_edit %}
+      <button type="button" class="btn btn-outline-primary btn-sm" data-bulk-toggle><i class="bi bi-ui-checks-grid me-1"></i>まとめて変更</button>
+      {% endif %}
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url('/display/%d' % area.id) }}" title="大きな文字の表示専用画面"><i class="bi bi-display me-1"></i>表示モード</a>
+    </div>
+  </div>
+  <div class="alert alert-danger wb-stale" role="alert"><i class="bi bi-wifi-off me-1"></i>サーバーと通信できていません。表示が古い可能性があります（再接続を試みています）。</div>
+  <div id="live">{% include "partials/board_live.html" %}</div>
+</div>
+
+{% if can_edit %}
+<div class="wb-bulkbar" id="bulkbar" role="toolbar" aria-label="まとめて変更">
+  <span><b data-bulk-count>0</b> 件選択中</span>
+  <button type="button" class="btn btn-light btn-sm" data-bulk-apply disabled><i class="bi bi-pencil-square me-1"></i>状態を変更…</button>
+  <button type="button" class="btn btn-outline-light btn-sm" data-bulk-clear>選択解除</button>
+  <button type="button" class="btn btn-link btn-sm text-white" data-bulk-toggle>終了</button>
+</div>
+{% endif %}
+
+<dialog class="wb-dialog" id="unitDialog" aria-labelledby="dlgTitle">
+  <div class="dh">
+    <div class="flex-grow-1">
+      <h2 id="dlgTitle"></h2>
+      <div class="sub" id="dlgSub"></div>
+    </div>
+    <button type="button" class="btn-close" data-close aria-label="閉じる"></button>
+  </div>
+  <div class="db">
+    <div id="dlgMain">
+      <div class="sec-title" id="dlgStatusTitle">状態を選ぶ</div>
+      <div class="wb-status-grid" id="dlgStatuses"></div>
+      <div id="dlgFlagsWrap">
+        <div class="sec-title">フラグ（タップで付け外し）</div>
+        <div class="wb-flag-grid" id="dlgFlags"></div>
+      </div>
+      <p class="small wb-muted mt-3 mb-0" id="dlgReadonly" hidden><i class="bi bi-eye me-1"></i>閲覧専用アカウントのため変更できません。</p>
+    </div>
+    <div id="dlgConfirm" hidden>
+      <div class="wb-confirm mb-3">
+        <div class="mb-2"><b id="cfTarget"></b> を</div>
+        <div id="cfStatus" class="fs-5 fw-bold"></div>
+        <div>に変更します。よろしいですか？</div>
+      </div>
+      <div class="d-grid gap-2">
+        <button type="button" class="btn btn-primary btn-lg" id="cfOk">変更する</button>
+        <button type="button" class="btn btn-outline-secondary" id="cfBack">戻る</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="wb-toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button type="button" class="btn btn-sm btn-outline-light" id="toastUndo" hidden><i class="bi bi-arrow-counterclockwise me-1"></i>取り消す</button>
+</div>
+
+<script type="application/json" id="wbBoardConfig">{{ {
+  'statuses': statuses_json,
+  'flags': flags_json,
+  'canEdit': can_edit,
+  'confirm': conf.confirm_change == '1',
+  'csrf': csrf,
+  'changeUrl': url('/api/change'),
+  'undoUrl': url('/api/undo'),
+  'unitLabel': area.unit_label
+}|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ static('js/board.js') }}"></script>{% endblock %}
